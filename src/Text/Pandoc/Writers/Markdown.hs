@@ -280,10 +280,14 @@ keyToMarkdown :: PandocMonad m
               -> Ref
               -> MD m (Doc Text)
 keyToMarkdown opts (label', (src, tit), attr) = do
+  variant <- asks envVariant
   let tit' = if T.null tit
                 then empty
                 else space <> "\"" <> literal tit <> "\""
-  return $ nest 2 $ hang 2
+  -- In CommonMark, a definition indented after a list belongs to the
+  -- last list item, and the blank line before it makes the list loose.
+  let keyIndent = if variant == Commonmark then id else nest 2
+  return $ keyIndent $ hang 2
             ("[" <> literal label' <> "]:" <> space)
             (literal (linkDestination src) <> tit')
             <+> linkAttributes opts attr
